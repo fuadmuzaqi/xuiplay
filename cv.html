@@ -2,106 +2,187 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Konversi</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --card: rgba(24, 24, 27, 0.86);
+      --input-bg: #0d0d10;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --placeholder: #52525b;
+      --danger: #f87171;
+      --danger-border: rgba(239, 68, 68, 0.7);
+      --danger-glow: rgba(239, 68, 68, 0.16);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #f5f5f5;
-      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 35%, rgba(167, 139, 250, 0.07), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
     }
 
     .wrap {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       display: grid;
-      gap: 12px;
+      gap: 14px;
     }
 
     .card {
-      background: #ffffff;
-      border: 1px solid #e5e5e5;
-      border-radius: 14px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.2s ease;
+    }
+
+    .card:focus-within {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+
+    .card--alk {
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.18);
+    }
+
+    .card--sil {
+      --accent: #a78bfa;
+      --accent-glow: rgba(167, 139, 250, 0.18);
+    }
+
+    .card--hca {
+      --accent: #34d399;
+      --accent-glow: rgba(52, 211, 153, 0.18);
     }
 
     h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 0.95rem;
       font-weight: 600;
-      margin-bottom: 12px;
       letter-spacing: -0.01em;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    h2::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
     }
 
     .row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
     }
 
     label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 500;
-      color: #525252;
-      margin-bottom: 5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
     }
 
     input {
       width: 100%;
-      padding: 12px;
+      padding: 13px 12px;
       font-size: 16px;
-      color: #171717;
-      background: #fafafa;
-      border: 1px solid #d4d4d4;
-      border-radius: 10px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       outline: none;
       appearance: none;
-      transition: border-color 0.15s, background-color 0.15s;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    input::placeholder {
+      color: var(--placeholder);
     }
 
     input:focus {
-      background: #ffffff;
-      border-color: #171717;
+      background: #111116;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
     input.neg {
-      color: #dc2626;
-      border-color: #f87171;
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    input.neg:focus {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-glow);
     }
 
     button {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       font-size: 0.9rem;
-      font-weight: 500;
-      color: #171717;
-      background: #ffffff;
-      border: 1px solid #d4d4d4;
-      border-radius: 10px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #e4e4e7;
+      background: rgba(39, 39, 42, 0.75);
+      border: 1px solid #3f3f46;
+      border-radius: 14px;
       cursor: pointer;
       touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: rgba(63, 63, 70, 0.7);
+      border-color: #52525b;
     }
 
     button:active {
-      background: #e5e5e5;
+      transform: scale(0.985);
+      background: #3f3f46;
     }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <section class="card">
+    <section class="card card--alk">
       <h2>Alkohol</h2>
       <div class="row">
         <div>
@@ -115,7 +196,7 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card card--sil">
       <h2>Silikon</h2>
       <div class="row">
         <div>
@@ -129,17 +210,34 @@
       </div>
     </section>
 
+    <section class="card card--hca">
+      <h2>HCA Plamaster</h2>
+      <div class="row">
+        <div>
+          <label for="hca-kg">kg</label>
+          <input id="hca-kg" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div>
+          <label for="hca-l">Liter</label>
+          <input id="hca-l" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+      </div>
+    </section>
+
     <button id="reset" type="button">Reset</button>
   </main>
 
   <script>
     const JERIGEN = 1.6;
     const MASSA_JENIS_ALKOHOL = 0.753;
+    const POTONGAN_HCA = 0.3;
 
     const alkKg = document.getElementById('alk-kg');
     const alkL = document.getElementById('alk-l');
     const silKg = document.getElementById('sil-kg');
     const silL = document.getElementById('sil-l');
+    const hcaKg = document.getElementById('hca-kg');
+    const hcaL = document.getElementById('hca-l');
 
     function parseNum(value) {
       const s = value.trim().replace(',', '.');
@@ -186,8 +284,15 @@
       updatePair(silL, silKg, (l) => l + JERIGEN, 3)
     );
 
+    hcaKg.addEventListener('input', () =>
+      updatePair(hcaKg, hcaL, (kg) => kg - POTONGAN_HCA, 3)
+    );
+    hcaL.addEventListener('input', () =>
+      updatePair(hcaL, hcaKg, (l) => l + POTONGAN_HCA, 3)
+    );
+
     document.getElementById('reset').addEventListener('click', () => {
-      [alkKg, alkL, silKg, silL].forEach((el) => {
+      [alkKg, alkL, silKg, silL, hcaKg, hcaL].forEach((el) => {
         el.value = '';
         el.classList.remove('neg');
       });
