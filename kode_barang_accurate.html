@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kode Barang Accurate — Pencarian Cepat & Salin Kode</title>
+  <meta name="description" content="Pencarian cepat dan salin kode barang inventaris Accurate (Kardus, Plastik, Consumable)." />
+  <meta name="theme-color" content="#0f172a" />
+  <script>
+    // Set initial theme before render to prevent flash
+    (function () {
+      try {
+        var saved = localStorage.getItem('acc_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <style>
+    /* =========================
+       DESIGN TOKENS & THEMES
+       ========================= */
+    :root {
+      --bg: #f4f6f9;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #edf1f7;
+      --bg-header: rgba(244, 246, 249, 0.88);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.14);
+
+      /* Brand & Actions */
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+      --success-bg: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --fav: #f59e0b;
+      --mark-bg: #fef08a;
+      --mark-text: #713f12;
+
+      /* Category Accents */
+      --kardus-fg: #b45309;
+      --kardus-bg: #fef3c7;
+      --kardus-border: #fcd34d;
+      --kardus-bar: #f59e0b;
+
+      --plastik-fg: #0369a1;
+      --plastik-bg: #e0f2fe;
+      --plastik-border: #7dd3fc;
+      --plastik-bar: #0ea5e9;
+
+      --consumable-fg: #047857;
+      --consumable-bg: #d1fae5;
+      --consumable-border: #6ee7b7;
+      --consumable-bar: #10b981;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --bg-header: rgba(11, 17, 32, 0.88);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.58);
+
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --success: #34d399;
+      --success-bg: #059669;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --fav: #fbbf24;
+      --mark-bg: rgba(250, 204, 21, 0.28);
+      --mark-text: #fef08a;
+
+      --kardus-fg: #fcd34d;
+      --kardus-bg: rgba(245, 158, 11, 0.14);
+      --kardus-border: rgba(245, 158, 11, 0.35);
+      --kardus-bar: #f59e0b;
+
+      --plastik-fg: #7dd3fc;
+      --plastik-bg: rgba(14, 165, 233, 0.14);
+      --plastik-border: rgba(14, 165, 233, 0.35);
+      --plastik-bar: #0ea5e9;
+
+      --consumable-fg: #6ee7b7;
+      --consumable-bg: rgba(16, 185, 129, 0.14);
+      --consumable-border: rgba(16, 185, 129, 0.35);
+      --consumable-bar: #10b981;
+    }
+
+    /* =========================
+       RESET & BASE
+       ========================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 22px;
+      }
+    }
+
+    /* =========================
+       STICKY HEADER & SEARCH
+       ========================= */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-toggle {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.94);
+    }
+
+    /* Search Input */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 74px 0 42px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-elevated);
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-actions {
+      position: absolute;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kbd-hint {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    @media (min-width: 768px) {
+      .kbd-hint {
+        display: inline-flex;
+      }
+      .brand-title {
+        font-size: 1.2rem;
+      }
+      .brand-subtitle {
+        font-size: 0.8rem;
+      }
+    }
+
+    .clear-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .clear-btn:hover {
+      color: var(--text);
+      background: var(--border);
+    }
+
+    /* Filter Chips */
+    .chips-scroll {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg-elevated);
+    }
+
+    .chip.active .chip-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--bg-elevated);
+    }
+
+    [data-theme="dark"] .chip.active .chip-count {
+      background: rgba(15, 23, 42, 0.22);
+      color: var(--bg-elevated);
+    }
+
+    .chip[data-cat="KARDUS"].active {
+      background: var(--kardus-bar);
+      border-color: var(--kardus-bar);
+      color: #ffffff;
+    }
+
+    .chip[data-cat="PLASTIK"].active {
+      background: var(--plastik-bar);
+      border-color: var(--plastik-bar);
+      color: #ffffff;
+    }
+
+    .chip[data-cat="CONSUMABLE"].active {
+      background: var(--consumable-bar);
+      border-color: var(--consumable-bar);
+      color: #ffffff;
+    }
+
+    .chip[data-cat="FAVORIT"].active {
+      background: var(--fav);
+      border-color: var(--fav);
+      color: #ffffff;
+    }
+
+    .chip.active[data-cat="KARDUS"] .chip-count,
+    .chip.active[data-cat="PLASTIK"] .chip-count,
+    .chip.active[data-cat="CONSUMABLE"] .chip-count,
+    .chip.active[data-cat="FAVORIT"] .chip-count {
+      background: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+
+    /* =========================
+       RECENT COPIES STRIP
+       ========================= */
+    .recent-section {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .recent-section.visible {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .recent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .recent-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .recent-clear {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .recent-clear:hover {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .recent-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .recent-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .recent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .recent-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .recent-pill:active {
+      transform: scale(0.96);
+    }
+
+    .recent-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .recent-name {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .recent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* =========================
+       TOOLBAR (COUNTER, SORT, VIEW)
+       ========================= */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-meta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .result-meta strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-select {
+      height: 34px;
+      padding: 0 26px 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .view-btn {
+      width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    /* =========================
+       ITEMS GRID & LIST
+       ========================= */
+    .items-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .items-container.grid-view {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .items-container.grid-view {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .items-container.list-view {
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    /* Card Base */
+    .item-card {
+      position: relative;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px 13px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .item-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .item-card.cat-KARDUS::before { background: var(--kardus-bar); }
+    .item-card.cat-PLASTIK::before { background: var(--plastik-bar); }
+    .item-card.cat-CONSUMABLE::before { background: var(--consumable-bar); }
+
+    @media (hover: hover) {
+      .item-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badges-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+    }
+
+    .cat-badge.KARDUS {
+      color: var(--kardus-fg);
+      background: var(--kardus-bg);
+      border-color: var(--kardus-border);
+    }
+
+    .cat-badge.PLASTIK {
+      color: var(--plastik-fg);
+      background: var(--plastik-bg);
+      border-color: var(--plastik-border);
+    }
+
+    .cat-badge.CONSUMABLE {
+      color: var(--consumable-fg);
+      background: var(--consumable-bg);
+      border-color: var(--consumable-border);
+    }
+
+    .item-no {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .dup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .fav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin: -4px -4px 0 0;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .fav-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--fav);
+    }
+
+    .fav-btn.is-fav {
+      color: var(--fav);
+    }
+
+    .fav-btn:active {
+      transform: scale(0.86);
+    }
+
+    .item-name {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .code-btn {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .code-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .code-text {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    .copy-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn.copied {
+      background: var(--success-bg);
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* List View Overrides */
+    .items-container.list-view .item-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 10px 14px;
+      border-radius: var(--radius-md);
+      gap: 10px;
+    }
+
+    .list-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .list-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .list-name {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .list-code-btn {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      transition: border-color 0.15s ease;
+    }
+
+    .list-code-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .list-copy-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 480px) {
+      .items-container.list-view .list-copy-btn span {
+        display: none;
+      }
+      .items-container.list-view .list-copy-btn {
+        width: 34px;
+        padding: 0;
+      }
+      .items-container.list-view .item-card {
+        padding: 9px 10px 9px 12px;
+        gap: 6px;
+      }
+    }
+
+    /* Highlight Match */
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: inherit;
+    }
+
+    /* =========================
+       EMPTY STATE
+       ========================= */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      margin-top: 8px;
+    }
+
+    .empty-state.visible {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .empty-desc {
+      margin: 0 0 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* =========================
+       TOAST NOTIFICATION
+       ========================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      max-width: calc(100vw - 28px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 11px 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .toast-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toast-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-code {
+      font-family: var(--font-mono);
+      font-weight: 800;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header & Search -->
+  <header class="sticky-header">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">Kode Barang Accurate</h1>
+            <p class="brand-subtitle">Pencarian cepat &amp; salin kode inventaris</p>
+          </div>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Ganti tema gelap/terang" title="Ganti tema">
+          <svg id="iconSun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Search Box -->
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Cari nama barang atau kode (mis. tcf22, sc35, PMN01)..."
+          aria-label="Cari nama barang atau kode barang"
+        />
+        <div class="search-actions">
+          <span class="kbd-hint" aria-hidden="true">/</span>
+          <button id="clearSearchBtn" class="clear-btn" type="button" aria-label="Bersihkan pencarian" title="Bersihkan (Esc)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <nav id="categoryChips" class="chips-scroll" aria-label="Filter kategori barang"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Recent Copies -->
+    <section id="recentSection" class="recent-section" aria-label="Riwayat terakhir disalin">
+      <div class="recent-header">
+        <span class="recent-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Terakhir Disalin
+        </span>
+        <button id="clearRecentBtn" class="recent-clear" type="button">Bersihkan</button>
+      </div>
+      <div id="recentList" class="recent-list"></div>
+    </section>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div id="resultMeta" class="result-meta"></div>
+      <div class="toolbar-controls">
+        <select id="sortSelect" class="sort-select" aria-label="Urutkan barang">
+          <option value="default">Urutan: Default</option>
+          <option value="name">Nama: A–Z</option>
+          <option value="code">Kode: A–Z</option>
+        </select>
+        <div class="view-toggle" role="group" aria-label="Mode tampilan">
+          <button id="viewGridBtn" class="view-btn" type="button" aria-label="Tampilan Kartu" title="Tampilan Kartu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </button>
+          <button id="viewListBtn" class="view-btn" type="button" aria-label="Tampilan Ringkas" title="Tampilan Ringkas">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Grid / List -->
+    <section id="itemsContainer" class="items-container grid-view" aria-live="polite"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <line x1="8" y1="11" x2="14" y2="11"></line>
+        </svg>
+      </div>
+      <h2 id="emptyTitle" class="empty-title">Barang tidak ditemukan</h2>
+      <p id="emptyDesc" class="empty-desc">Coba kata kunci lain atau ubah filter kategori Anda.</p>
+      <button id="resetBtn" class="reset-btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        Reset Pencarian &amp; Filter
+      </button>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="assertive">
+    <span class="toast-check" aria-hidden="true">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </span>
+    <span id="toastText" class="toast-text"></span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================
+         DATA PRODUK (74 ITEM ASLI)
+         ========================= */
+      const RAW_PRODUCTS = [
+        // KARDUS (32 item)
+        { no: 1, category: 'KARDUS', name: '3T', code: 'PMN01001' },
+        { no: 2, category: 'KARDUS', name: '4T', code: 'PMN01021' },
+        { no: 3, category: 'KARDUS', name: 'TCF 20', code: 'PMN01041' },
+        { no: 4, category: 'KARDUS', name: 'TCF 22', code: 'PMN01061' },
+        { no: 5, category: 'KARDUS', name: 'B3', code: 'PMN01081' },
+        { no: 6, category: 'KARDUS', name: 'SC 90/100', code: 'PMN01122' },
+        { no: 7, category: 'KARDUS', name: 'LB 1 M', code: 'PMN01131' },
+        { no: 8, category: 'KARDUS', name: 'LB 1 TM', code: 'PMN01132' },
+        { no: 9, category: 'KARDUS', name: 'LB 2 M', code: 'PMN01141' },
+        { no: 10, category: 'KARDUS', name: 'LB 2 TM', code: 'PMN01142' },
+        { no: 11, category: 'KARDUS', name: 'L3', code: 'PMN01151' },
+        { no: 12, category: 'KARDUS', name: 'L4', code: 'PMN01161' },
+        { no: 13, category: 'KARDUS', name: 'L2A', code: 'PMN01171' },
+        { no: 14, category: 'KARDUS', name: 'TCF 25', code: 'PMN01181' },
+        { no: 15, category: 'KARDUS', name: 'H01', code: 'PMN01201' },
+        { no: 16, category: 'KARDUS', name: 'SC 60/70', code: 'PMN01211' },
+        { no: 17, category: 'KARDUS', name: 'TE-10', code: 'PMN01222' },
+        { no: 18, category: 'KARDUS', name: 'L1A', code: 'PMN01241' },
+        { no: 19, category: 'KARDUS', name: '4C', code: 'PMN01281' },
+        { no: 20, category: 'KARDUS', name: '5T', code: 'PMN01301' },
+        { no: 21, category: 'KARDUS', name: '4CA', code: 'PMN01321' },
+        { no: 22, category: 'KARDUS', name: 'PL-19', code: 'PMN01342' },
+        { no: 23, category: 'KARDUS', name: '3C', code: 'PMN01361' },
+        { no: 24, category: 'KARDUS', name: '3CA', code: 'PMN01381' },
+        { no: 25, category: 'KARDUS', name: '5C', code: 'PMN01401' },
+        { no: 26, category: 'KARDUS', name: 'L1A JUMBO', code: 'PMN01422' },
+        { no: 27, category: 'KARDUS', name: 'L5', code: 'PMN01441' },
+        { no: 28, category: 'KARDUS', name: '5CA', code: 'PMN01461' },
+        { no: 29, category: 'KARDUS', name: 'SC 25', code: 'PMN01501' },
+        { no: 30, category: 'KARDUS', name: 'SC 35', code: 'PMN01521' },
+        { no: 31, category: 'KARDUS', name: 'SC 35 (RC)', code: 'PMN01562' },
+        { no: 32, category: 'KARDUS', name: 'RTG', code: 'PMN01581' },
+
+        // PLASTIK (29 item)
+        { no: 1, category: 'PLASTIK', name: 'TCF 22', code: 'PMN00003' },
+        { no: 2, category: 'PLASTIK', name: 'PP B3', code: 'PMN00004' },
+        { no: 3, category: 'PLASTIK', name: 'TCF 25', code: 'PMN00008' },
+        { no: 4, category: 'PLASTIK', name: 'L1A', code: 'PMN00009' },
+        { no: 5, category: 'PLASTIK', name: 'PL-19', code: 'PMN00010' },
+        { no: 6, category: 'PLASTIK', name: 'L1A JUMBO', code: 'PMN00011' },
+        { no: 7, category: 'PLASTIK', name: 'TCF 20', code: 'PMN00101' },
+        { no: 8, category: 'PLASTIK', name: 'LB1 + LB2', code: 'PMN00102' },
+        { no: 9, category: 'PLASTIK', name: 'LB 1 TM', code: 'PMN00103' },
+        { no: 10, category: 'PLASTIK', name: 'TE-10', code: 'PMN00106' },
+        { no: 11, category: 'PLASTIK', name: 'LB 1 M', code: 'PMN00108' },
+        { no: 12, category: 'PLASTIK', name: 'LB 2 M', code: 'PMN00109' },
+        { no: 13, category: 'PLASTIK', name: 'RTG', code: 'PMN00123' },
+        { no: 14, category: 'PLASTIK', name: 'PP SC 25', code: 'PMN00124' },
+        { no: 15, category: 'PLASTIK', name: 'PP SC 35', code: 'PMN00125' },
+        { no: 16, category: 'PLASTIK', name: 'PP SC 60', code: 'PMN00126' },
+        { no: 17, category: 'PLASTIK', name: 'PP SC 70', code: 'PMN00127' },
+        { no: 18, category: 'PLASTIK', name: 'PP SC 90', code: 'PMN00128' },
+        { no: 19, category: 'PLASTIK', name: 'PP SC 100', code: 'PMN00129' },
+        { no: 20, category: 'PLASTIK', name: '03 x 26 x 31', code: 'PMN00130' },
+        { no: 21, category: 'PLASTIK', name: 'CPP 50', code: 'PMN00504' },
+        { no: 22, category: 'PLASTIK', name: 'CPP 58', code: 'PMN00507' },
+        { no: 23, category: 'PLASTIK', name: 'CPP 60', code: 'PMN00509' },
+        { no: 24, category: 'PLASTIK', name: 'CPP 40', code: 'PMN00510' },
+        { no: 25, category: 'PLASTIK', name: 'CPP 43', code: 'PMN00512' },
+        { no: 26, category: 'PLASTIK', name: 'CPP 36', code: 'PMN00513' },
+        { no: 27, category: 'PLASTIK', name: 'CPP SC70', code: 'PMN00515' },
+        { no: 28, category: 'PLASTIK', name: 'CPP 56', code: 'PMN00516' },
+        { no: 29, category: 'PLASTIK', name: 'CPP SC100', code: 'PMN00518' },
+
+        // CONSUMABLE (13 item)
+        { no: 1, category: 'CONSUMABLE', name: 'Silicon', code: 'RMN00002' },
+        { no: 2, category: 'CONSUMABLE', name: 'Kertas Dorslag', code: 'SMN00002' },
+        { no: 3, category: 'CONSUMABLE', name: 'Tali Rafiah', code: 'SMN00003' },
+        { no: 4, category: 'CONSUMABLE', name: 'Saringan # 50', code: 'SMN00004' },
+        { no: 5, category: 'CONSUMABLE', name: 'Alkohol', code: 'SMN00006' },
+        { no: 6, category: 'CONSUMABLE', name: 'Isolasi 1/2', code: 'SMN00007' },
+        { no: 7, category: 'CONSUMABLE', name: 'Karung', code: 'SMN00010' },
+        { no: 8, category: 'CONSUMABLE', name: 'Plakban 2"', code: 'SMN00011' },
+        { no: 9, category: 'CONSUMABLE', name: 'Benang Jahit', code: 'SMN00012' },
+        { no: 10, category: 'CONSUMABLE', name: 'Sarung Tangan', code: 'SMN00013' },
+        { no: 11, category: 'CONSUMABLE', name: 'Kain Majun', code: 'SMN00014' },
+        { no: 12, category: 'CONSUMABLE', name: 'Saringan # 80', code: 'SMN00015' },
+        { no: 13, category: 'CONSUMABLE', name: 'Thermal @1000', code: 'SMN00017' }
+      ];
+
+      /* =========================
+         NORMALIZE & INDEX DUPLICATES
+         ========================= */
+      function normalizeLoose(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/½/g, '1/2')
+          .replace(/″|“|”/g, '"')
+          .replace(/[\s\-_#()\/+@"]/g, '');
+      }
+
+      function normalizeBasic(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/½/g, '1/2')
+          .replace(/″|“|”/g, '"')
+          .trim();
+      }
+
+      // Count how many distinct categories share the exact same product name (case-insensitive)
+      const nameCatMap = new Map();
+      RAW_PRODUCTS.forEach(function (item) {
+        const key = item.name.trim().toLowerCase();
+        if (!nameCatMap.has(key)) nameCatMap.set(key, new Set());
+        nameCatMap.get(key).add(item.category);
+      });
+
+      const PRODUCTS = RAW_PRODUCTS.map(function (item, idx) {
+        const key = item.name.trim().toLowerCase();
+        const catCount = nameCatMap.get(key).size;
+        return {
+          idx: idx,
+          no: item.no,
+          category: item.category,
+          name: item.name,
+          code: item.code,
+          dupCategories: catCount,
+          normName: normalizeBasic(item.name),
+          looseName: normalizeLoose(item.name),
+          normCode: item.code.toLowerCase(),
+          looseCode: normalizeLoose(item.code)
+        };
+      });
+
+      /* =========================
+         SAFE STORAGE HELPERS
+         ========================= */
+      const STORAGE_KEYS = {
+        theme: 'acc_theme',
+        favs: 'acc_favs',
+        recent: 'acc_recent',
+        view: 'acc_view'
+      };
+
+      function readStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // ignore storage errors
+        }
+      }
+
+      /* =========================
+         STATE
+         ========================= */
+      const state = {
+        query: '',
+        category: 'SEMUA',
+        sort: 'default',
+        view: (function () {
+          const v = readStorage(STORAGE_KEYS.view, 'grid');
+          return v === 'list' ? 'list' : 'grid';
+        })(),
+        favs: new Set(readStorage(STORAGE_KEYS.favs, [])),
+        recent: Array.isArray(readStorage(STORAGE_KEYS.recent, [])) ? readStorage(STORAGE_KEYS.recent, []).slice(0, 5) : [],
+        copiedCode: null,
+        copiedTimer: null,
+        toastTimer: null
+      };
+
+      /* =========================
+         DOM ELEMENTS
+         ========================= */
+      const el = {
+        themeToggle: document.getElementById('themeToggle'),
+        iconSun: document.getElementById('iconSun'),
+        iconMoon: document.getElementById('iconMoon'),
+        searchInput: document.getElementById('searchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        categoryChips: document.getElementById('categoryChips'),
+        recentSection: document.getElementById('recentSection'),
+        recentList: document.getElementById('recentList'),
+        clearRecentBtn: document.getElementById('clearRecentBtn'),
+        resultMeta: document.getElementById('resultMeta'),
+        sortSelect: document.getElementById('sortSelect'),
+        viewGridBtn: document.getElementById('viewGridBtn'),
+        viewListBtn: document.getElementById('viewListBtn'),
+        itemsContainer: document.getElementById('itemsContainer'),
+        emptyState: document.getElementById('emptyState'),
+        emptyTitle: document.getElementById('emptyTitle'),
+        emptyDesc: document.getElementById('emptyDesc'),
+        resetBtn: document.getElementById('resetBtn'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText')
+      };
+
+      /* =========================
+         ESCAPE & HIGHLIGHT HELPERS
+         ========================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function highlightText(text, rawQuery) {
+        const safeText = String(text);
+        if (!rawQuery || !rawQuery.trim()) return escapeHtml(safeText);
+
+        const q = normalizeBasic(rawQuery);
+        if (!q) return escapeHtml(safeText);
+
+        // Try direct case-insensitive substring match first
+        const lowerText = safeText.toLowerCase();
+        const directIdx = lowerText.indexOf(q);
+        if (directIdx !== -1) {
+          const before = safeText.slice(0, directIdx);
+          const match = safeText.slice(directIdx, directIdx + q.length);
+          const after = safeText.slice(directIdx + q.length);
+          return escapeHtml(before) + '<mark>' + escapeHtml(match) + '</mark>' + escapeHtml(after);
+        }
+
+        // Try loose match (ignoring spaces & punctuation)
+        const qLoose = normalizeLoose(q);
+        if (!qLoose) return escapeHtml(safeText);
+
+        const chars = [];
+        const mapIdx = [];
+        for (let i = 0; i < safeText.length; i++) {
+          const c = safeText[i].toLowerCase().replace(/½/g, '1/2').replace(/″|“|”/g, '"');
+          if (!/[\s\-_#()\/+@"]/.test(c)) {
+            for (let k = 0; k < c.length; k++) {
+              chars.push(c[k]);
+              mapIdx.push(i);
+            }
+          }
+        }
+        const joined = chars.join('');
+        const looseIdx = joined.indexOf(qLoose);
+        if (looseIdx !== -1) {
+          const startOrig = mapIdx[looseIdx];
+          const endOrig = mapIdx[looseIdx + qLoose.length - 1] + 1;
+          return (
+            escapeHtml(safeText.slice(0, startOrig)) +
+            '<mark>' + escapeHtml(safeText.slice(startOrig, endOrig)) + '</mark>' +
+            escapeHtml(safeText.slice(endOrig))
+          );
+        }
+
+        return escapeHtml(safeText);
+      }
+
+      /* =========================
+         THEME
+         ========================= */
+      function syncThemeIcons() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        el.iconSun.style.display = isDark ? 'block' : 'none';
+        el.iconMoon.style.display = isDark ? 'none' : 'block';
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b1120' : '#f4f6f9');
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem(STORAGE_KEYS.theme, next);
+        } catch (e) {}
+        syncThemeIcons();
+      }
+
+      /* =========================
+         CLIPBOARD COPY
+         ========================= */
+      function fallbackCopy(text) {
+        return new Promise(function (resolve, reject) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) resolve();
+            else reject(new Error('execCommand copy failed'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return fallbackCopy(text);
+      }
+
+      function showToast(code, name) {
+        el.toastText.innerHTML = '<span class="toast-code">' + escapeHtml(code) + '</span> · ' + escapeHtml(name) + ' berhasil disalin';
+        el.toast.classList.add('show');
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () {
+          el.toast.classList.remove('show');
+        }, 1900);
+      }
+
+      function addToRecent(item) {
+        state.recent = state.recent.filter(function (r) { return r.code !== item.code; });
+        state.recent.unshift({ code: item.code, name: item.name, category: item.category });
+        if (state.recent.length > 5) state.recent.length = 5;
+        writeStorage(STORAGE_KEYS.recent, state.recent);
+        renderRecent();
+      }
+
+      function handleCopy(code) {
+        const item = PRODUCTS.find(function (p) { return p.code === code; });
+        if (!item) return;
+
+        copyToClipboard(item.code).then(function () {
+          if (navigator.vibrate) {
+            try { navigator.vibrate(25); } catch (e) {}
+          }
+          state.copiedCode = item.code;
+          updateCopiedButtons();
+          showToast(item.code, item.name);
+          addToRecent(item);
+
+          if (state.copiedTimer) clearTimeout(state.copiedTimer);
+          state.copiedTimer = setTimeout(function () {
+            state.copiedCode = null;
+            updateCopiedButtons();
+          }, 1500);
+        }).catch(function () {
+          showToast(item.code, 'Gagal salin otomatis');
+        });
+      }
+
+      function updateCopiedButtons() {
+        const buttons = el.itemsContainer.querySelectorAll('.copy-btn[data-copy]');
+        buttons.forEach(function (btn) {
+          const code = btn.getAttribute('data-copy');
+          const isCopied = code === state.copiedCode;
+          btn.classList.toggle('copied', isCopied);
+          if (isCopied) {
+            btn.innerHTML =
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+              '<span>Tersalin!</span>';
+          } else {
+            btn.innerHTML =
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>' +
+              '<span>Salin</span>';
+          }
+        });
+      }
+
+      /* =========================
+         FILTER & SORT
+         ========================= */
+      function getCounts() {
+        let kardus = 0, plastik = 0, consumable = 0;
+        for (let i = 0; i < PRODUCTS.length; i++) {
+          const c = PRODUCTS[i].category;
+          if (c === 'KARDUS') kardus++;
+          else if (c === 'PLASTIK') plastik++;
+          else if (c === 'CONSUMABLE') consumable++;
+        }
+        return {
+          SEMUA: PRODUCTS.length,
+          KARDUS: kardus,
+          PLASTIK: plastik,
+          CONSUMABLE: consumable,
+          FAVORIT: state.favs.size
+        };
+      }
+
+      function getFilteredItems() {
+        const raw = state.query.trim();
+        const qBasic = normalizeBasic(raw);
+        const qLoose = normalizeLoose(raw);
+
+        const filtered = PRODUCTS.filter(function (item) {
+          if (state.category === 'FAVORIT' && !state.favs.has(item.code)) return false;
+          if (state.category !== 'SEMUA' && state.category !== 'FAVORIT' && item.category !== state.category) {
+            return false;
+          }
+          if (!raw) return true;
+          return (
+            item.normName.indexOf(qBasic) !== -1 ||
+            item.looseName.indexOf(qLoose) !== -1 ||
+            item.normCode.indexOf(qBasic) !== -1 ||
+            item.looseCode.indexOf(qLoose) !== -1
+          );
+        });
+
+        if (state.sort === 'name') {
+          filtered.sort(function (a, b) {
+            const cmp = a.name.localeCompare(b.name, 'id', { numeric: true, sensitivity: 'base' });
+            return cmp !== 0 ? cmp : a.code.localeCompare(b.code);
+          });
+        } else if (state.sort === 'code') {
+          filtered.sort(function (a, b) {
+            return a.code.localeCompare(b.code, 'id', { numeric: true });
+          });
+        } else {
+          filtered.sort(function (a, b) { return a.idx - b.idx; });
+        }
+
+        return filtered;
+      }
+
+      /* =========================
+         RENDERERS
+         ========================= */
+      function renderChips() {
+        const counts = getCounts();
+        const defs = [
+          { id: 'SEMUA', label: 'Semua' },
+          { id: 'KARDUS', label: 'Kardus' },
+          { id: 'PLASTIK', label: 'Plastik' },
+          { id: 'CONSUMABLE', label: 'Consumable' },
+          { id: 'FAVORIT', label: '★ Favorit' }
+        ];
+        el.categoryChips.innerHTML = defs.map(function (d) {
+          const active = state.category === d.id ? ' active' : '';
+          return (
+            '<button type="button" class="chip' + active + '" data-cat="' + d.id + '">' +
+              '<span>' + escapeHtml(d.label) + '</span>' +
+              '<span class="chip-count">' + counts[d.id] + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderRecent() {
+        if (!state.recent.length) {
+          el.recentSection.classList.remove('visible');
+          el.recentList.innerHTML = '';
+          return;
+        }
+        el.recentSection.classList.add('visible');
+        el.recentList.innerHTML = state.recent.map(function (r) {
+          const dotColor = r.category === 'KARDUS' ? 'var(--kardus-bar)' :
+            (r.category === 'PLASTIK' ? 'var(--plastik-bar)' : 'var(--consumable-bar)');
+          return (
+            '<button type="button" class="recent-pill" data-copy="' + escapeHtml(r.code) + '" title="Salin ulang ' + escapeHtml(r.code) + '">' +
+              '<span class="recent-dot" style="background:' + dotColor + '"></span>' +
+              '<span class="recent-code">' + escapeHtml(r.code) + '</span>' +
+              '<span class="recent-name">' + escapeHtml(r.name) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderViewToggle() {
+        const isList = state.view === 'list';
+        el.viewGridBtn.classList.toggle('active', !isList);
+        el.viewListBtn.classList.toggle('active', isList);
+        el.itemsContainer.classList.toggle('grid-view', !isList);
+        el.itemsContainer.classList.toggle('list-view', isList);
+      }
+
+      function starSvg(filled) {
+        if (filled) {
+          return '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+        }
+        return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+      }
+
+      function copyIconSvg() {
+        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+      }
+
+      function checkIconSvg() {
+        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      }
+
+      function renderItems() {
+        const items = getFilteredItems();
+        const isList = state.view === 'list';
+
+        el.resultMeta.innerHTML = 'Menampilkan <strong>' + items.length + '</strong> dari ' + PRODUCTS.length + ' barang';
+
+        if (!items.length) {
+          el.itemsContainer.innerHTML = '';
+          el.emptyState.classList.add('visible');
+          if (state.category === 'FAVORIT' && !state.query.trim() && state.favs.size === 0) {
+            el.emptyTitle.textContent = 'Belum ada barang favorit';
+            el.emptyDesc.textContent = 'Ketuk ikon bintang (★) pada barang yang sering dipakai agar mudah diakses di sini.';
+          } else {
+            el.emptyTitle.textContent = 'Barang tidak ditemukan';
+            el.emptyDesc.textContent = 'Coba kata kunci lain atau ubah filter kategori Anda.';
+          }
+          return;
+        }
+
+        el.emptyState.classList.remove('visible');
+
+        const html = items.map(function (item) {
+          const isFav = state.favs.has(item.code);
+          const isCopied = state.copiedCode === item.code;
+          const nameHtml = highlightText(item.name, state.query);
+          const codeHtml = highlightText(item.code, state.query);
+          const dupHtml = item.dupCategories > 1
+            ? '<span class="dup-badge" title="Nama produk ini ada di ' + item.dupCategories + ' kategori dengan kode berbeda">Ada di ' + item.dupCategories + ' kategori</span>'
+            : '';
+
+          if (isList) {
+            return (
+              '<article class="item-card cat-' + item.category + '">' +
+                '<div class="list-main">' +
+                  '<div class="list-top-row">' +
+                    '<span class="cat-badge ' + item.category + '">' + item.category + '</span>' +
+                    '<span class="item-no">#' + item.no + '</span>' +
+                    dupHtml +
+                  '</div>' +
+                  '<h3 class="list-name">' + nameHtml + '</h3>' +
+                '</div>' +
+                '<div class="list-right">' +
+                  '<button type="button" class="fav-btn' + (isFav ? ' is-fav' : '') + '" data-fav="' + escapeHtml(item.code) + '" aria-label="' + (isFav ? 'Hapus dari favorit' : 'Tambah ke favorit') + '">' +
+                    starSvg(isFav) +
+                  '</button>' +
+                  '<button type="button" class="list-code-btn" data-copy="' + escapeHtml(item.code) + '" title="Salin kode">' +
+                    codeHtml +
+                  '</button>' +
+                  '<button type="button" class="copy-btn list-copy-btn' + (isCopied ? ' copied' : '') + '" data-copy="' + escapeHtml(item.code) + '" aria-label="Salin kode ' + escapeHtml(item.code) + '">' +
+                    (isCopied ? checkIconSvg() + '<span>Tersalin!</span>' : copyIconSvg() + '<span>Salin</span>') +
+                  '</button>' +
+                '</div>' +
+              '</article>'
+            );
+          }
+
+          return (
+            '<article class="item-card cat-' + item.category + '">' +
+              '<div class="card-top">' +
+                '<div class="badges-wrap">' +
+                  '<span class="cat-badge ' + item.category + '">' + item.category + '</span>' +
+                  '<span class="item-no">#' + item.no + '</span>' +
+                  dupHtml +
+                '</div>' +
+                '<button type="button" class="fav-btn' + (isFav ? ' is-fav' : '') + '" data-fav="' + escapeHtml(item.code) + '" aria-label="' + (isFav ? 'Hapus dari favorit' : 'Tambah ke favorit') + '" title="Favorit">' +
+                  starSvg(isFav) +
+                '</button>' +
+              '</div>' +
+              '<h3 class="item-name">' + nameHtml + '</h3>' +
+              '<div class="card-bottom">' +
+                '<button type="button" class="code-btn" data-copy="' + escapeHtml(item.code) + '" title="Ketuk untuk menyalin kode">' +
+                  '<span class="code-text">' + codeHtml + '</span>' +
+                '</button>' +
+                '<button type="button" class="copy-btn' + (isCopied ? ' copied' : '') + '" data-copy="' + escapeHtml(item.code) + '" aria-label="Salin kode ' + escapeHtml(item.code) + '">' +
+                  (isCopied ? checkIconSvg() + '<span>Tersalin!</span>' : copyIconSvg() + '<span>Salin</span>') +
+                '</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        el.itemsContainer.innerHTML = html;
+      }
+
+      /* =========================
+         EVENT LISTENERS
+         ========================= */
+      el.themeToggle.addEventListener('click', toggleTheme);
+
+      el.searchInput.addEventListener('input', function () {
+        state.query = el.searchInput.value;
+        el.clearSearchBtn.classList.toggle('visible', state.query.length > 0);
+        renderItems();
+      });
+
+      el.clearSearchBtn.addEventListener('click', function () {
+        state.query = '';
+        el.searchInput.value = '';
+        el.clearSearchBtn.classList.remove('visible');
+        el.searchInput.focus();
+        renderItems();
+      });
+
+      el.categoryChips.addEventListener('click', function (e) {
+        const chip = e.target.closest('.chip[data-cat]');
+        if (!chip) return;
+        state.category = chip.getAttribute('data-cat');
+        renderChips();
+        renderItems();
+      });
+
+      el.sortSelect.addEventListener('change', function () {
+        state.sort = el.sortSelect.value;
+        renderItems();
+      });
+
+      el.viewGridBtn.addEventListener('click', function () {
+        state.view = 'grid';
+        writeStorage(STORAGE_KEYS.view, 'grid');
+        renderViewToggle();
+        renderItems();
+      });
+
+      el.viewListBtn.addEventListener('click', function () {
+        state.view = 'list';
+        writeStorage(STORAGE_KEYS.view, 'list');
+        renderViewToggle();
+        renderItems();
+      });
+
+      el.itemsContainer.addEventListener('click', function (e) {
+        const favBtn = e.target.closest('[data-fav]');
+        if (favBtn) {
+          const code = favBtn.getAttribute('data-fav');
+          if (state.favs.has(code)) {
+            state.favs.delete(code);
+          } else {
+            state.favs.add(code);
+          }
+          writeStorage(STORAGE_KEYS.favs, Array.from(state.favs));
+          renderChips();
+          renderItems();
+          return;
+        }
+
+        const copyTarget = e.target.closest('[data-copy]');
+        if (copyTarget) {
+          handleCopy(copyTarget.getAttribute('data-copy'));
+        }
+      });
+
+      el.recentList.addEventListener('click', function (e) {
+        const pill = e.target.closest('[data-copy]');
+        if (!pill) return;
+        handleCopy(pill.getAttribute('data-copy'));
+      });
+
+      el.clearRecentBtn.addEventListener('click', function () {
+        state.recent = [];
+        writeStorage(STORAGE_KEYS.recent, []);
+        renderRecent();
+      });
+
+      el.resetBtn.addEventListener('click', function () {
+        state.query = '';
+        state.category = 'SEMUA';
+        state.sort = 'default';
+        el.searchInput.value = '';
+        el.sortSelect.value = 'default';
+        el.clearSearchBtn.classList.remove('visible');
+        renderChips();
+        renderItems();
+        el.searchInput.focus();
+      });
+
+      // Keyboard shortcuts: `/` to focus search, `Esc` to clear
+      document.addEventListener('keydown', function (e) {
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          e.preventDefault();
+          el.searchInput.focus();
+          el.searchInput.select();
+        } else if (e.key === 'Escape' && (document.activeElement === el.searchInput || state.query)) {
+          state.query = '';
+          el.searchInput.value = '';
+          el.clearSearchBtn.classList.remove('visible');
+          renderItems();
+        }
+      });
+
+      /* =========================
+         INIT
+         ========================= */
+      syncThemeIcons();
+      renderViewToggle();
+      renderChips();
+      renderRecent();
+      renderItems();
+    })();
+  </script>
+</body>
+</html>
