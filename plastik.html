@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Cek Standarisasi Plastik</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0f172a;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: #eff6ff;
+      --std-bg: #ecfdf5; --std-text: #047857; --std-border: #a7f3d0; --std-bar: #10b981;
+      --under-bg: #fffbeb; --under-text: #b45309; --under-border: #fde68a; --under-bar: #f59e0b;
+      --over-bg: #fff1f2; --over-text: #be123c; --over-border: #fecdd3; --over-bar: #f43f5e;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 26px -8px rgba(15, 23, 42, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #19243d;
+      --border: #24324f;
+      --border-strong: #33456b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #f1f5f9;
+      --accent-blue: #60a5fa;
+      --accent-blue-soft: rgba(59, 130, 246, 0.15);
+      --std-bg: rgba(16, 185, 129, 0.14); --std-text: #34d399; --std-border: rgba(52, 211, 153, 0.35);
+      --under-bg: rgba(245, 158, 11, 0.14); --under-text: #fbbf24; --under-border: rgba(251, 191, 36, 0.35);
+      --over-bg: rgba(244, 63, 94, 0.14); --over-text: #fb7185; --over-border: rgba(251, 113, 133, 0.35);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 980px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent); color: var(--bg);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+
+    /* Container & Tabs */
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 4px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 13px; font-weight: 600; padding: 9px 8px; border-radius: 9px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--accent); color: var(--bg); }
+    .tab-badge {
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(100, 116, 139, 0.18); font-variant-numeric: tabular-nums;
+    }
+    .tab-btn.active .tab-badge { background: color-mix(in srgb, var(--bg) 22%, transparent); color: var(--bg); }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Layout & Cards */
+    .calc-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 780px) {
+      .calc-grid { grid-template-columns: 1.06fr 0.94fr; align-items: start; }
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .edit-pill {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-blue-soft); color: var(--accent-blue);
+    }
+
+    /* Form Controls */
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 14px; position: relative; }
+    .field:last-child { margin-bottom: 0; }
+    .label {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;
+    }
+    .input, .select {
+      width: 100%; min-height: 46px; padding: 10px 12px;
+      font-size: 16px; font-family: inherit; color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent-blue); background: var(--surface);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-blue) 16%, transparent);
+    }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap .input { padding-right: 58px; font-weight: 600; }
+    .unit-tag {
+      position: absolute; right: 10px; font-size: 12px; font-weight: 700;
+      color: var(--text-muted); background: var(--surface); border: 1px solid var(--border);
+      padding: 3px 8px; border-radius: 7px; pointer-events: none;
+    }
+
+    /* Shift Buttons */
+    .shift-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .shift-btn {
+      min-height: 46px; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text-muted); font-size: 14px; font-weight: 700;
+      border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+    }
+    .shift-btn.active { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+
+    /* Searchable Product Picker */
+    .picker-trigger {
+      width: 100%; min-height: 46px; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 15px; font-weight: 600; font-family: inherit;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: left;
+    }
+    .picker-trigger.open {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-blue) 16%, transparent);
+    }
+    .picker-placeholder { color: var(--text-muted); font-weight: 400; }
+    .picker-meta { font-size: 11px; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+    .picker-dropdown {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 12px; box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .picker-dropdown.open { display: block; }
+    .picker-search-wrap { padding: 8px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    .picker-search {
+      width: 100%; min-height: 38px; padding: 8px 10px; font-size: 14px; font-family: inherit;
+      color: var(--text); background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; outline: none;
+    }
+    .picker-search:focus { border-color: var(--accent-blue); }
+    .picker-list { max-height: 240px; overflow-y: auto; padding: 4px; }
+    .picker-item {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      padding: 10px; border-radius: 8px; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .picker-item:hover, .picker-item.selected { background: var(--accent-blue-soft); }
+    .picker-item-name { font-size: 14px; font-weight: 600; }
+    .picker-item-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    .spec-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+      padding: 10px; border-radius: var(--radius-sm);
+      background: var(--surface-2); border: 1px dashed var(--border-strong);
+    }
+    .spec-chip-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
+    .spec-chip-val { font-size: 14px; font-weight: 700; margin-top: 1px; }
+
+    .helper-range {
+      margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+      background: var(--accent-blue-soft); color: var(--accent-blue);
+      font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .typo-alert {
+      margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+      background: var(--under-bg); color: var(--under-text); border: 1px solid var(--under-border);
+      font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .mini-action {
+      border: 1px solid currentColor; background: transparent; color: inherit;
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 8px; margin-top: 16px; }
+    .btn {
+      min-height: 46px; padding: 10px 16px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; font-size: 14px; font-weight: 600; font-family: inherit;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-primary { flex: 1; background: var(--accent); color: var(--bg); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+    .btn-danger { background: var(--over-bg); border-color: var(--over-border); color: var(--over-text); }
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Result Hero & Range Gauge */
+    .result-hero {
+      border-radius: 14px; padding: 18px; text-align: center;
+      background: var(--surface-2); border: 1px solid var(--border); transition: all 0.2s;
+    }
+    .result-hero.STANDAR { background: var(--std-bg); border-color: var(--std-border); color: var(--std-text); }
+    .result-hero.UNDER { background: var(--under-bg); border-color: var(--under-border); color: var(--under-text); }
+    .result-hero.OVER { background: var(--over-bg); border-color: var(--over-border); color: var(--over-text); }
+    .status-badge {
+      display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 4px 12px; border-radius: 999px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .STANDAR .status-badge, .badge-STANDAR { background: var(--std-bg); border-color: var(--std-border); color: var(--std-text); }
+    .UNDER .status-badge, .badge-UNDER { background: var(--under-bg); border-color: var(--under-border); color: var(--under-text); }
+    .OVER .status-badge, .badge-OVER { background: var(--over-bg); border-color: var(--over-border); color: var(--over-text); }
+
+    .hero-weight { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 4px; }
+    .hero-unit { font-size: 15px; font-weight: 600; opacity: 0.8; }
+    .hero-diff { font-size: 13px; font-weight: 600; opacity: 0.92; }
+
+    .gauge-wrap { margin: 18px 0 14px; }
+    .gauge-track {
+      position: relative; height: 10px; border-radius: 999px;
+      background: linear-gradient(to right, var(--under-bar) 0% 25%, var(--std-bar) 25% 75%, var(--over-bar) 75% 100%);
+    }
+    .gauge-pin {
+      position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--surface); border: 3px solid var(--accent);
+      transform: translate(-50%, -50%); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+      transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1); display: none;
+    }
+    .gauge-labels { display: flex; margin-top: 7px; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .gauge-labels span:nth-child(1) { width: 25%; text-align: right; padding-right: 4px; }
+    .gauge-labels span:nth-child(2) { width: 50%; text-align: center; }
+    .gauge-labels span:nth-child(3) { width: 25%; text-align: left; padding-left: 4px; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+    .metric-box { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .metric-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .metric-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .formula-note { margin-top: 12px; font-size: 11px; color: var(--text-muted); line-height: 1.5; text-align: center; }
+
+    /* KPIs & Toolbar */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .toolbar .input, .toolbar .select { min-height: 40px; font-size: 13px; padding: 8px 10px; flex: 1 1 130px; }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    /* Tables & Mobile Cards */
+    .table-wrap { overflow-x: auto; display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); font-weight: 700; padding: 10px 8px;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .badge-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; }
+    .row-actions { display: inline-flex; gap: 5px; }
+
+    .mobile-list { display: grid; gap: 10px; }
+    @media (min-width: 760px) { .table-wrap { display: block; } .mobile-list { display: none; } }
+
+    .log-card { padding: 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); }
+    .log-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .log-card-prod { font-size: 15px; font-weight: 700; }
+    .log-card-date { font-size: 11px; color: var(--text-muted); }
+    .log-card-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 0;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .log-stat-k { font-size: 10px; color: var(--text-muted); }
+    .log-stat-v { font-size: 13px; font-weight: 700; }
+    .log-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .empty-state { text-align: center; padding: 34px 16px; color: var(--text-muted); font-size: 13px; }
+
+    /* Master Form */
+    .master-form {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px;
+      border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .master-form .span-2 { grid-column: span 2; }
+    .master-form .field { margin-bottom: 0; }
+    .master-form .input { min-height: 40px; font-size: 14px; padding: 8px 10px; background: var(--surface); }
+    @media (min-width: 680px) {
+      .master-form { grid-template-columns: 1.8fr 1fr 1fr 1fr auto; align-items: end; }
+      .master-form .span-2 { grid-column: span 1; }
+    }
+    .master-mobile-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(80px);
+      background: var(--accent); color: var(--bg); padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; box-shadow: var(--shadow-md); z-index: 99;
+      opacity: 0; pointer-events: none; transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0z"/>
+            <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/>
+            <path d="m5 8 3 8a5 5 0 0 1-6 0z"/><path d="M7 21h10"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Cek Standar Plastik</div>
+          <div class="brand-sub">Kontrol Berat/Pcs &middot; Input Pemakaian (kg)</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="themeToggle" title="Ganti Tema" aria-label="Ganti Tema">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="cek" role="tab">Cek Berat</button>
+      <button class="tab-btn" data-tab="riwayat" role="tab">Riwayat <span class="tab-badge" id="badgeHistory">0</span></button>
+      <button class="tab-btn" data-tab="master" role="tab">Master <span class="tab-badge" id="badgeMaster">34</span></button>
+    </nav>
+
+    <!-- TAB 1: CEK BERAT -->
+    <section id="panel-cek" class="panel active">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="formTitle">Input Pengecekan</h2>
+            <span class="edit-pill" id="editBadge" style="display:none;">Mode Edit</span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label class="label" for="inputTgl">Tanggal</label>
+              <input class="input" type="date" id="inputTgl" />
+            </div>
+            <div class="field">
+              <span class="label">Shift</span>
+              <div class="shift-group" id="shiftGroup">
+                <button type="button" class="shift-btn active" data-shift="1">1</button>
+                <button type="button" class="shift-btn" data-shift="2">2</button>
+                <button type="button" class="shift-btn" data-shift="3">3</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" id="pickerContainer">
+            <label class="label">
+              <span>Produk</span>
+              <span id="masterCountHint">34 item tersedia</span>
+            </label>
+            <button type="button" class="picker-trigger" id="pickerTrigger">
+              <span id="pickerLabel" class="picker-placeholder">Pilih atau cari produk...</span>
+              <span class="picker-meta" id="pickerMeta">&#9662;</span>
+            </button>
+            <div class="picker-dropdown" id="pickerDropdown">
+              <div class="picker-search-wrap">
+                <input type="text" class="picker-search" id="pickerSearch" placeholder="Cari produk, misal LB-1, SC90, 3T..." autocomplete="off" />
+              </div>
+              <div class="picker-list" id="pickerList"></div>
+            </div>
+            <div class="spec-strip" id="specStrip" style="display:none;">
+              <div><div class="spec-chip-label">Isi Slop</div><div class="spec-chip-val num" id="specSlop">-</div></div>
+              <div><div class="spec-chip-label">Standar Min</div><div class="spec-chip-val num" id="specMin">-</div></div>
+              <div><div class="spec-chip-label">Standar Max</div><div class="spec-chip-val num" id="specMax">-</div></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="inputFG">
+              <span>Hasil FG</span>
+              <span id="totalPcsHint">Total: - pcs</span>
+            </label>
+            <div class="input-wrap">
+              <input class="input num" type="text" inputmode="decimal" id="inputFG" placeholder="Contoh: 151" autocomplete="off" />
+              <span class="unit-tag">slop</span>
+            </div>
+            <div class="helper-range" id="helperRange" style="display:none;">
+              <span>Rentang standar plastik:</span>
+              <strong class="num" id="helperRangeVal">-</strong>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="inputKg">
+              <span>Pemakaian Plastik (sheet PLASTIK)</span>
+              <span>Satuan kilogram</span>
+            </label>
+            <div class="input-wrap">
+              <input class="input num" type="text" inputmode="decimal" id="inputKg" placeholder="Contoh: 6.20 atau 6,20" autocomplete="off" />
+              <span class="unit-tag">kg</span>
+            </div>
+            <div class="typo-alert" id="typoAlert" style="display:none;">
+              <span id="typoAlertText">Nilai tampak terlalu besar. Pastikan satuan kilogram (kg).</span>
+              <button type="button" class="mini-action" id="fixGramBtn">Bagi 1000</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="saveBtn" disabled>Simpan ke Riwayat</button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hasil Analisa</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyResultBtn" style="display:none;">Salin Hasil</button>
+          </div>
+
+          <div class="result-hero" id="resultHero">
+            <span class="status-badge" id="statusBadge">MENUNGGU INPUT</span>
+            <div class="hero-weight num" id="heroWeight">--<span class="hero-unit"> g/pcs</span></div>
+            <div class="hero-diff num" id="heroDiff">Pilih produk, isi Hasil FG &amp; Pemakaian (kg)</div>
+          </div>
+
+          <div class="gauge-wrap">
+            <div class="gauge-track"><div class="gauge-pin" id="gaugePin"></div></div>
+            <div class="gauge-labels num">
+              <span id="gaugeMinLabel">Min</span>
+              <span id="gaugeMidLabel">Area Standar</span>
+              <span id="gaugeMaxLabel">Max</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="metric-label">Total Pcs</div><div class="metric-val num" id="metTotalPcs">-</div></div>
+            <div class="metric-box"><div class="metric-label">Pemakaian Aktual</div><div class="metric-val num" id="metAktualKg">-</div></div>
+            <div class="metric-box"><div class="metric-label">Standar Min (kg)</div><div class="metric-val num" id="metMinKg">-</div></div>
+            <div class="metric-box"><div class="metric-label">Standar Max (kg)</div><div class="metric-val num" id="metMaxKg">-</div></div>
+          </div>
+
+          <p class="formula-note">
+            Std Min/Max (kg) = (Isi Slop &times; Hasil FG &times; Min/Max) &divide; 1000 &bull;
+            Berat/pcs (g) = (Pemakaian kg &divide; Isi Slop &divide; Hasil FG) &times; 1000
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RIWAYAT -->
+    <section id="panel-riwayat" class="panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Data</div>
+          <div class="kpi-val num" id="kpiTotal">0</div>
+          <div class="kpi-sub" id="kpiPctStd">0% Standar</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Standar</div>
+          <div class="kpi-val num" id="kpiStd" style="color: var(--std-text);">0</div>
+          <div class="kpi-sub">Dalam batas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Under / Over</div>
+          <div class="kpi-val num">
+            <span style="color: var(--under-text);" id="kpiUnder">0</span>
+            <span style="color: var(--text-muted); font-size:15px;"> / </span>
+            <span style="color: var(--over-text);" id="kpiOver">0</span>
+          </div>
+          <div class="kpi-sub">Kurang / Lebih</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Plastik</div>
+          <div class="kpi-val num" id="kpiTotalKg">0</div>
+          <div class="kpi-sub">Kilogram (kg)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" type="text" id="filterSearch" placeholder="Cari produk..." />
+          <input class="input" type="date" id="filterTgl" />
+          <select class="select" id="filterShift">
+            <option value="">Semua Shift</option>
+            <option value="1">Shift 1</option>
+            <option value="2">Shift 2</option>
+            <option value="3">Shift 3</option>
+          </select>
+          <select class="select" id="filterStatus">
+            <option value="">Semua Status</option>
+            <option value="STANDAR">STANDAR</option>
+            <option value="UNDER">UNDER</option>
+            <option value="OVER">OVER</option>
+          </select>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">Export CSV (Excel)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="importCsvBtn">Import CSV</button>
+          <input type="file" id="importCsvInput" accept=".csv,text/csv" class="hidden-input" />
+          <button type="button" class="btn btn-danger btn-sm" id="clearHistoryBtn" style="margin-left:auto;">Hapus Semua</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tgl</th><th>Sh</th><th>Produk</th><th>Slop</th><th>FG</th>
+                <th>Std Min (kg)</th><th>Std Max (kg)</th><th>Aktual (kg)</th>
+                <th>g/pcs</th><th>Status</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyTbody"></tbody>
+          </table>
+        </div>
+        <div class="mobile-list" id="historyMobileList"></div>
+        <div class="empty-state" id="historyEmpty">Belum ada riwayat. Input data di tab <strong>Cek Berat</strong> lalu tekan Simpan.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MASTER -->
+    <section id="panel-master" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Master Standar Produk</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetMasterBtn">Reset Default Excel</button>
+        </div>
+
+        <form class="master-form" id="masterForm">
+          <input type="hidden" id="masterEditIdx" value="" />
+          <div class="field span-2">
+            <label class="label" for="mItem">Nama Produk</label>
+            <input class="input" type="text" id="mItem" placeholder="Misal: LB-1" required />
+          </div>
+          <div class="field">
+            <label class="label" for="mMin">Min (g)</label>
+            <input class="input num" type="text" inputmode="decimal" id="mMin" placeholder="2.00" required />
+          </div>
+          <div class="field">
+            <label class="label" for="mMax">Max (g)</label>
+            <input class="input num" type="text" inputmode="decimal" id="mMax" placeholder="2.30" required />
+          </div>
+          <div class="field">
+            <label class="label" for="mSlop">Isi Slop</label>
+            <input class="input num" type="text" inputmode="numeric" id="mSlop" placeholder="20" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="min-height:40px;" id="masterSubmitBtn">Tambah</button>
+        </form>
+
+        <div class="toolbar">
+          <input class="input" type="text" id="masterSearch" placeholder="Cari item master..." />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Item Produk</th><th>Berat Min (g)</th><th>Berat Max (g)</th><th>Isi Slop (pcs)</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="masterTbody"></tbody>
+          </table>
+        </div>
+        <div class="mobile-list" id="masterMobileList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Data Master default sesuai sheet "Master" Excel (34 item)
+    const DEFAULT_MASTER = [
+      {"item": "3T", "min": 4.04, "max": 4.17, "isiSlop": 20},
+      {"item": "L3", "min": 5.43, "max": 5.89, "isiSlop": 20},
+      {"item": "L4", "min": 3.4, "max": 3.76, "isiSlop": 20},
+      {"item": "L5", "min": 3.21, "max": 3.44, "isiSlop": 30},
+      {"item": "L2A", "min": 6.1, "max": 6.25, "isiSlop": 20},
+      {"item": "3C", "min": 4.86, "max": 5.01, "isiSlop": 20},
+      {"item": "4C", "min": 3.56, "max": 3.74, "isiSlop": 20},
+      {"item": "5C", "min": 2.56, "max": 2.96, "isiSlop": 30},
+      {"item": "3CA", "min": 5.07, "max": 5.39, "isiSlop": 20},
+      {"item": "4CA", "min": 3.76, "max": 4.12, "isiSlop": 20},
+      {"item": "5CA", "min": 2.86, "max": 3.22, "isiSlop": 30},
+      {"item": "H01", "min": 3.73, "max": 3.9, "isiSlop": 60},
+      {"item": "SC60", "min": 3.11, "max": 3.33, "isiSlop": 40},
+      {"item": "SC70", "min": 3.11, "max": 3.33, "isiSlop": 40},
+      {"item": "SC90", "min": 3.63, "max": 3.7, "isiSlop": 40},
+      {"item": "SC100", "min": 3.63, "max": 3.7, "isiSlop": 40},
+      {"item": "L1AJ", "min": 6.73, "max": 7.04, "isiSlop": 10},
+      {"item": "L1A", "min": 4.83, "max": 5.35, "isiSlop": 10},
+      {"item": "B3", "min": 5.22, "max": 5.66, "isiSlop": 20},
+      {"item": "TE-10", "min": 8.55, "max": 9.43, "isiSlop": 12},
+      {"item": "PL-19", "min": 1.48, "max": 1.63, "isiSlop": 80},
+      {"item": "TCF20", "min": 7.25, "max": 7.93, "isiSlop": 10},
+      {"item": "TCF22", "min": 7.43, "max": 7.7, "isiSlop": 10},
+      {"item": "TCF25", "min": 10.25, "max": 11.35, "isiSlop": 4},
+      {"item": "SC25", "min": 1.69, "max": 1.87, "isiSlop": 50},
+      {"item": "SC35", "min": 2.14, "max": 2.36, "isiSlop": 50},
+      {"item": "SC-35 R", "min": 2.14, "max": 2.36, "isiSlop": 24},
+      {"item": "LB-1", "min": 2.0, "max": 2.3, "isiSlop": 20},
+      {"item": "LB-2", "min": 2.0, "max": 2.3, "isiSlop": 20},
+      {"item": "4T", "min": 2.78, "max": 3.0, "isiSlop": 20},
+      {"item": "5T", "min": 2.42, "max": 2.58, "isiSlop": 30},
+      {"item": "RTG", "min": 2.9, "max": 3.6, "isiSlop": 12},
+      {"item": "LB-1 Tanpa Menekan", "min": 2.2, "max": 2.5, "isiSlop": 20},
+      {"item": "LB-2 Tanpa Menekan", "min": 2.75, "max": 3.4, "isiSlop": 20}
+    ];
+
+    const STORAGE_KEYS = {
+      master: 'plastik_std_master_v1',
+      history: 'plastik_std_history_v1',
+      theme: 'plastik_std_theme_v1'
+    };
+    const EPS = 1e-9; // Toleransi floating-point di batas Min/Max
+
+    let masterData = loadJSON(STORAGE_KEYS.master, () => DEFAULT_MASTER.map(x => ({ ...x })), true);
+    let historyData = loadJSON(STORAGE_KEYS.history, () => [], false);
+    let selectedShift = '1';
+    let selectedProduct = '';
+    let editingHistoryId = null;
+    let lastCalc = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadJSON(key, fallbackFn, requireNonEmpty) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && (!requireNonEmpty || parsed.length > 0)) return parsed;
+        }
+      } catch (e) {}
+      return fallbackFn();
+    }
+    const saveMaster = () => localStorage.setItem(STORAGE_KEYS.master, JSON.stringify(masterData));
+    const saveHistory = () => localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyData));
+
+    function parseNum(str) {
+      if (str === null || str === undefined) return NaN;
+      const cleaned = String(str).trim().replace(',', '.');
+      if (!cleaned) return NaN;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : NaN;
+    }
+    const fmtNum = (val, d = 2) => Number.isFinite(val) ? val.toFixed(d) : '-';
+    const fmtInt = (val) => Number.isFinite(val) ? Math.round(val).toLocaleString('id-ID') : '-';
+    function fmtDateShort(iso) {
+      if (!iso) return '-';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0].slice(2)}` : iso;
+    }
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+    const getMasterItem = (name) => masterData.find(x => x.item === name) || null;
+
+    // Rumus sesuai sheet "PLASTIK" Excel (input pemakaian dalam kg)
+    function evaluateUsage(prodName, fgSlop, actualKg) {
+      const m = getMasterItem(prodName);
+      if (!m || !Number.isFinite(fgSlop) || fgSlop <= 0) return null;
+
+      const totalPcs = m.isiSlop * fgSlop;
+      const minKg = (totalPcs * m.min) / 1000;
+      const maxKg = (totalPcs * m.max) / 1000;
+      const out = {
+        item: m.item, isiSlop: m.isiSlop, minG: m.min, maxG: m.max,
+        fgSlop, totalPcs, minKg, maxKg,
+        actualKg: Number.isFinite(actualKg) && actualKg > 0 ? actualKg : null,
+        weightPerPcs: null, status: null, diffKg: 0, diffG: 0
+      };
+
+      if (out.actualKg !== null) {
+        out.weightPerPcs = (out.actualKg / m.isiSlop / fgSlop) * 1000;
+        if (out.weightPerPcs < m.min - EPS) {
+          out.status = 'UNDER'; out.diffKg = out.actualKg - minKg; out.diffG = out.weightPerPcs - m.min;
+        } else if (out.weightPerPcs > m.max + EPS) {
+          out.status = 'OVER'; out.diffKg = out.actualKg - maxKg; out.diffG = out.weightPerPcs - m.max;
+        } else {
+          out.status = 'STANDAR';
+        }
+      }
+      return out;
+    }
+
+    // Theme
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        $('themeIcon').innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        $('themeIcon').innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+    }
+    applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'light');
+    $('themeToggle').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
+      if (tabName === 'riwayat') renderHistory();
+      if (tabName === 'master') renderMaster();
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    function updateBadges() {
+      $('badgeHistory').textContent = historyData.length;
+      $('badgeMaster').textContent = masterData.length;
+      $('masterCountHint').textContent = `${masterData.length} item tersedia`;
+    }
+
+    // Searchable Product Picker
+    function renderPickerList(query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = masterData.filter(x => x.item.toLowerCase().includes(q));
+      const list = $('pickerList');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state" style="padding:18px;">Produk tidak ditemukan</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(x => `
+        <button type="button" class="picker-item ${x.item === selectedProduct ? 'selected' : ''}" data-item="${escapeHtml(x.item)}">
+          <span class="picker-item-name">${escapeHtml(x.item)}</span>
+          <span class="picker-item-sub">${fmtNum(x.min)}–${fmtNum(x.max)} g &middot; ${x.isiSlop} pcs/slop</span>
+        </button>`).join('');
+      list.querySelectorAll('.picker-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectProduct(btn.dataset.item);
+          closePicker();
+          $('inputFG').focus();
+        });
+      });
+    }
+    function openPicker() {
+      $('pickerDropdown').classList.add('open');
+      $('pickerTrigger').classList.add('open');
+      $('pickerSearch').value = '';
+      renderPickerList('');
+      setTimeout(() => $('pickerSearch').focus(), 20);
+    }
+    function closePicker() {
+      $('pickerDropdown').classList.remove('open');
+      $('pickerTrigger').classList.remove('open');
+    }
+    function selectProduct(name) {
+      const m = getMasterItem(name);
+      if (m) {
+        selectedProduct = m.item;
+        $('pickerLabel').textContent = m.item;
+        $('pickerLabel').classList.remove('picker-placeholder');
+        $('pickerMeta').textContent = `${m.isiSlop} pcs/slop ▾`;
+        $('specStrip').style.display = 'grid';
+        $('specSlop').textContent = `${m.isiSlop} pcs`;
+        $('specMin').textContent = `${fmtNum(m.min)} g`;
+        $('specMax').textContent = `${fmtNum(m.max)} g`;
+      } else {
+        selectedProduct = '';
+        $('pickerLabel').textContent = 'Pilih atau cari produk...';
+        $('pickerLabel').classList.add('picker-placeholder');
+        $('pickerMeta').textContent = '▾';
+        $('specStrip').style.display = 'none';
+      }
+      updateCalculation();
+    }
+    $('pickerTrigger').addEventListener('click', (e) => {
+      e.stopPropagation();
+      $('pickerDropdown').classList.contains('open') ? closePicker() : openPicker();
+    });
+    $('pickerSearch').addEventListener('input', (e) => renderPickerList(e.target.value));
+    $('pickerSearch').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePicker();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const first = $('pickerList').querySelector('.picker-item');
+        if (first) first.click();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!$('pickerContainer').contains(e.target)) closePicker();
+    });
+
+    // Shift & Calculator
+    function setShift(shift) {
+      selectedShift = String(shift);
+      document.querySelectorAll('#shiftGroup .shift-btn').forEach(b => b.classList.toggle('active', b.dataset.shift === selectedShift));
+    }
+    document.querySelectorAll('#shiftGroup .shift-btn').forEach(b => b.addEventListener('click', () => setShift(b.dataset.shift)));
+
+    function updateCalculation() {
+      const res = evaluateUsage(selectedProduct, parseNum($('inputFG').value), parseNum($('inputKg').value));
+      lastCalc = res;
+
+      const hero = $('resultHero');
+      hero.classList.remove('STANDAR', 'UNDER', 'OVER');
+      const pin = $('gaugePin');
+      $('typoAlert').style.display = 'none';
+
+      if (!res) {
+        $('totalPcsHint').textContent = 'Total: - pcs';
+        $('helperRange').style.display = 'none';
+        $('statusBadge').textContent = 'MENUNGGU INPUT';
+        $('heroWeight').innerHTML = '--<span class="hero-unit"> g/pcs</span>';
+        $('heroDiff').textContent = 'Pilih produk, isi Hasil FG & Pemakaian (kg)';
+        $('metTotalPcs').textContent = '-';
+        $('metAktualKg').textContent = '-';
+        $('metMinKg').textContent = '-';
+        $('metMaxKg').textContent = '-';
+        $('gaugeMinLabel').textContent = 'Min';
+        $('gaugeMidLabel').textContent = 'Area Standar';
+        $('gaugeMaxLabel').textContent = 'Max';
+        pin.style.display = 'none';
+        $('saveBtn').disabled = true;
+        $('copyResultBtn').style.display = 'none';
+        return;
+      }
+
+      $('totalPcsHint').textContent = `Total: ${fmtInt(res.totalPcs)} pcs`;
+      $('helperRange').style.display = 'flex';
+      $('helperRangeVal').textContent = `${fmtNum(res.minKg)} – ${fmtNum(res.maxKg)} kg`;
+      $('metTotalPcs').textContent = `${fmtInt(res.totalPcs)} pcs`;
+      $('metMinKg').textContent = `${fmtNum(res.minKg, 3)} kg`;
+      $('metMaxKg').textContent = `${fmtNum(res.maxKg, 3)} kg`;
+      $('gaugeMinLabel').textContent = `${fmtNum(res.minG)} g`;
+      $('gaugeMidLabel').textContent = 'Standar';
+      $('gaugeMaxLabel').textContent = `${fmtNum(res.maxG)} g`;
+
+      if (res.actualKg === null) {
+        $('statusBadge').textContent = 'SIAP CEK';
+        $('heroWeight').innerHTML = '--<span class="hero-unit"> g/pcs</span>';
+        $('heroDiff').textContent = `Target aman: ${fmtNum(res.minKg)} – ${fmtNum(res.maxKg)} kg`;
+        $('metAktualKg').textContent = '-';
+        pin.style.display = 'none';
+        $('saveBtn').disabled = true;
+        $('copyResultBtn').style.display = 'none';
+        return;
+      }
+
+      // Peringatan otomatis bila pengguna tak sengaja mengetik gram alih-alih kg
+      if (res.actualKg > res.maxKg * 10) {
+        const suggest = res.actualKg / 1000;
+        $('typoAlertText').textContent = `Nilai ${res.actualKg} kg terlalu besar (mungkin satuan gram?).`;
+        $('fixGramBtn').textContent = `Ubah ke ${suggest} kg`;
+        $('fixGramBtn').onclick = () => { $('inputKg').value = String(suggest); updateCalculation(); };
+        $('typoAlert').style.display = 'flex';
+      }
+
+      hero.classList.add(res.status);
+      $('statusBadge').textContent = res.status;
+      $('heroWeight').innerHTML = `${fmtNum(res.weightPerPcs)}<span class="hero-unit"> g/pcs</span>`;
+      $('metAktualKg').textContent = `${fmtNum(res.actualKg, 2)} kg`;
+
+      if (res.status === 'STANDAR') {
+        $('heroDiff').textContent = `Sesuai standar (${fmtNum(res.minG)} – ${fmtNum(res.maxG)} g/pcs)`;
+      } else if (res.status === 'UNDER') {
+        $('heroDiff').textContent = `Kurang ${fmtNum(Math.abs(res.diffKg), 3)} kg (${fmtNum(Math.abs(res.diffG), 2)} g/pcs di bawah min)`;
+      } else {
+        $('heroDiff').textContent = `Lebih ${fmtNum(res.diffKg, 3)} kg (+${fmtNum(res.diffG, 2)} g/pcs di atas max)`;
+      }
+
+      const span = res.maxG - res.minG;
+      const rawPct = span > 0 ? 25 + ((res.weightPerPcs - res.minG) / span) * 50 : 50;
+      pin.style.left = `${Math.max(2, Math.min(98, rawPct))}%`;
+      pin.style.display = 'block';
+      $('saveBtn').disabled = false;
+      $('copyResultBtn').style.display = 'inline-flex';
+    }
+
+    $('inputFG').addEventListener('input', updateCalculation);
+    $('inputKg').addEventListener('input', updateCalculation);
+
+    function resetForm(keepDateShift = true) {
+      editingHistoryId = null;
+      $('formTitle').textContent = 'Input Pengecekan';
+      $('editBadge').style.display = 'none';
+      $('saveBtn').textContent = 'Simpan ke Riwayat';
+      if (!keepDateShift) { $('inputTgl').value = todayISO(); setShift('1'); }
+      selectProduct('');
+      $('inputFG').value = '';
+      $('inputKg').value = '';
+      updateCalculation();
+    }
+    $('resetBtn').addEventListener('click', () => resetForm(true));
+
+    $('saveBtn').addEventListener('click', () => {
+      if (!lastCalc || lastCalc.actualKg === null) return;
+      const entry = {
+        id: editingHistoryId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+        tgl: $('inputTgl').value || todayISO(), shift: selectedShift,
+        item: lastCalc.item, isiSlop: lastCalc.isiSlop, fgSlop: lastCalc.fgSlop,
+        minG: lastCalc.minG, maxG: lastCalc.maxG, minKg: lastCalc.minKg, maxKg: lastCalc.maxKg,
+        actualKg: lastCalc.actualKg, weightPerPcs: lastCalc.weightPerPcs, status: lastCalc.status
+      };
+      if (editingHistoryId) {
+        const idx = historyData.findIndex(x => x.id === editingHistoryId);
+        if (idx !== -1) historyData[idx] = entry;
+        showToast(`Data ${entry.item} diperbarui (${entry.status})`);
+      } else {
+        historyData.unshift(entry);
+        showToast(`Tersimpan: ${entry.item} • ${entry.status}`);
+      }
+      saveHistory(); updateBadges(); resetForm(true);
+    });
+
+    $('copyResultBtn').addEventListener('click', async () => {
+      if (!lastCalc || lastCalc.actualKg === null) return;
+      const tgl = $('inputTgl').value ? fmtDateShort($('inputTgl').value) : '-';
+      let diffText = '';
+      if (lastCalc.status === 'UNDER') diffText = ` (Kurang ${fmtNum(Math.abs(lastCalc.diffKg), 3)} kg)`;
+      if (lastCalc.status === 'OVER') diffText = ` (Lebih ${fmtNum(lastCalc.diffKg, 3)} kg)`;
+      const text = [
+        `Cek Plastik | ${tgl} | Shift ${selectedShift}`,
+        `Produk: ${lastCalc.item} (Isi ${lastCalc.isiSlop} pcs/slop)`,
+        `Hasil FG: ${lastCalc.fgSlop} slop (${fmtInt(lastCalc.totalPcs)} pcs)`,
+        `Pemakaian: ${fmtNum(lastCalc.actualKg, 2)} kg (Std: ${fmtNum(lastCalc.minKg, 2)}–${fmtNum(lastCalc.maxKg, 2)} kg)`,
+        `Berat/pcs: ${fmtNum(lastCalc.weightPerPcs, 2)} g (Std: ${fmtNum(lastCalc.minG, 2)}–${fmtNum(lastCalc.maxG, 2)} g)`,
+        `Status: ${lastCalc.status}${diffText}`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      showToast('Ringkasan disalin ke clipboard');
+    });
+
+    // Riwayat
+    function getFilteredHistory() {
+      const q = $('filterSearch').value.trim().toLowerCase();
+      const tgl = $('filterTgl').value;
+      const sh = $('filterShift').value;
+      const st = $('filterStatus').value;
+      return historyData.filter(x => {
+        if (q && !x.item.toLowerCase().includes(q)) return false;
+        if (tgl && x.tgl !== tgl) return false;
+        if (sh && String(x.shift) !== sh) return false;
+        if (st && x.status !== st) return false;
+        return true;
+      });
+    }
+
+    function renderHistory() {
+      const rows = getFilteredHistory();
+      const total = rows.length;
+      const std = rows.filter(x => x.status === 'STANDAR').length;
+      const under = rows.filter(x => x.status === 'UNDER').length;
+      const over = rows.filter(x => x.status === 'OVER').length;
+      const sumKg = rows.reduce((a, x) => a + (Number(x.actualKg) || 0), 0);
+
+      $('kpiTotal').textContent = total;
+      $('kpiPctStd').textContent = total ? `${((std / total) * 100).toFixed(1)}% Standar` : '0% Standar';
+      $('kpiStd').textContent = std;
+      $('kpiUnder').textContent = under;
+      $('kpiOver').textContent = over;
+      $('kpiTotalKg').textContent = sumKg.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      $('historyEmpty').style.display = total ? 'none' : 'block';
+
+      $('historyTbody').innerHTML = rows.map(x => `
+        <tr>
+          <td class="num">${fmtDateShort(x.tgl)}</td>
+          <td class="num">${escapeHtml(x.shift)}</td>
+          <td><strong>${escapeHtml(x.item)}</strong></td>
+          <td class="num">${x.isiSlop}</td>
+          <td class="num">${x.fgSlop}</td>
+          <td class="num">${fmtNum(x.minKg, 3)}</td>
+          <td class="num">${fmtNum(x.maxKg, 3)}</td>
+          <td class="num"><strong>${fmtNum(x.actualKg, 2)}</strong></td>
+          <td class="num">${fmtNum(x.weightPerPcs, 2)}</td>
+          <td><span class="badge-pill badge-${x.status}">${x.status}</span></td>
+          <td><div class="row-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editHistory('${x.id}')">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteHistory('${x.id}')">Hapus</button>
+          </div></td>
+        </tr>`).join('');
+
+      $('historyMobileList').innerHTML = rows.map(x => `
+        <div class="log-card">
+          <div class="log-card-top">
+            <div>
+              <div class="log-card-prod">${escapeHtml(x.item)}</div>
+              <div class="log-card-date num">${fmtDateShort(x.tgl)} &middot; Shift ${escapeHtml(x.shift)} &middot; ${x.fgSlop} slop (${fmtInt(x.isiSlop * x.fgSlop)} pcs)</div>
+            </div>
+            <span class="badge-pill badge-${x.status}">${x.status}</span>
+          </div>
+          <div class="log-card-stats num">
+            <div><div class="log-stat-k">Std (kg)</div><div class="log-stat-v">${fmtNum(x.minKg, 2)}–${fmtNum(x.maxKg, 2)}</div></div>
+            <div><div class="log-stat-k">Aktual (kg)</div><div class="log-stat-v">${fmtNum(x.actualKg, 2)} kg</div></div>
+            <div><div class="log-stat-k">Berat/pcs</div><div class="log-stat-v">${fmtNum(x.weightPerPcs, 2)} g</div></div>
+          </div>
+          <div class="log-card-foot">
+            <span class="log-card-date num">Batas: ${fmtNum(x.minG)}–${fmtNum(x.maxG)} g/pcs</span>
+            <div class="row-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="editHistory('${x.id}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteHistory('${x.id}')">Hapus</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    window.editHistory = (id) => {
+      const item = historyData.find(x => x.id === id);
+      if (!item) return;
+      editingHistoryId = item.id;
+      $('formTitle').textContent = 'Edit Pengecekan';
+      $('editBadge').style.display = 'inline-block';
+      $('saveBtn').textContent = 'Update Data';
+      $('inputTgl').value = item.tgl || todayISO();
+      setShift(item.shift || '1');
+      if (!getMasterItem(item.item)) {
+        masterData.push({ item: item.item, min: item.minG, max: item.maxG, isiSlop: item.isiSlop });
+        saveMaster(); updateBadges();
+      }
+      selectProduct(item.item);
+      $('inputFG').value = item.fgSlop;
+      $('inputKg').value = item.actualKg;
+      updateCalculation();
+      switchTab('cek');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteHistory = (id) => {
+      if (!confirm('Hapus data pengecekan ini?')) return;
+      historyData = historyData.filter(x => x.id !== id);
+      saveHistory(); updateBadges(); renderHistory(); showToast('Data dihapus');
+    };
+
+    ['filterSearch', 'filterTgl', 'filterShift', 'filterStatus'].forEach(id => {
+      $(id).addEventListener('input', renderHistory);
+      $(id).addEventListener('change', renderHistory);
+    });
+
+    $('clearHistoryBtn').addEventListener('click', () => {
+      if (!historyData.length || !confirm(`Hapus semua ${historyData.length} riwayat pengecekan?`)) return;
+      historyData = []; saveHistory(); updateBadges(); renderHistory(); showToast('Semua riwayat dikosongkan');
+    });
+
+    // Export CSV (kompatibel Excel)
+    $('exportCsvBtn').addEventListener('click', () => {
+      const rows = getFilteredHistory();
+      if (!rows.length) { showToast('Tidak ada data untuk diexport'); return; }
+      const headers = ['TGL', 'SHIFT', 'Produk', 'Isi Slop', 'Hasil FG', 'min (g)', 'max (g)', 'Tabel bantu Min (kg)', 'Tabel bantu Max (kg)', 'Pemakaian Plastik (kg)', 'Berat Per Pcs (g)', 'KET'];
+      const esc = (v) => {
+        const s = String(v ?? '');
+        return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [headers.join(',')];
+      rows.forEach(x => {
+        lines.push([
+          x.tgl, x.shift, x.item, x.isiSlop, x.fgSlop, x.minG, x.maxG,
+          x.minKg.toFixed(4), x.maxKg.toFixed(4), x.actualKg, x.weightPerPcs.toFixed(4), x.status
+        ].map(esc).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `cek-plastik-${todayISO()}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${rows.length} data diexport ke CSV`);
+    });
+
+    // Import CSV (hasil Export aplikasi ini atau Save As CSV dari Excel sheet PLASTIK)
+    function parseCsvLine(line, delim) {
+      const res = []; let cur = ''; let inQuote = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuote && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuote = !inQuote;
+        } else if (ch === delim && !inQuote) {
+          res.push(cur.trim()); cur = '';
+        } else { cur += ch; }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    function normalizeDateInput(raw) {
+      if (!raw) return todayISO();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      const m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (m) {
+        const y = m[3].length === 2 ? '20' + m[3] : m[3];
+        const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        const mm = b > 12 ? a : b;
+        const dd = b > 12 ? b : a;
+        return `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+      }
+      return todayISO();
+    }
+
+    $('importCsvBtn').addEventListener('click', () => $('importCsvInput').click());
+    $('importCsvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '').replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) { showToast('File CSV kosong'); return; }
+        const delim = lines[0].split(';').length > lines[0].split(',').length ? ';' : ',';
+        const headers = parseCsvLine(lines[0], delim).map(h => h.toLowerCase());
+        const idxOf = (keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
+        const iTgl = idxOf(['tgl', 'tanggal', 'date']);
+        const iSh = idxOf(['shift']);
+        const iProd = idxOf(['produk', 'item']);
+        const iFg = idxOf(['hasil fg', 'fg']);
+        const iKg = idxOf(['pemakaian']);
+
+        if (iProd === -1 || iFg === -1 || iKg === -1) {
+          showToast('Header CSV wajib memuat: Produk, Hasil FG, Pemakaian Plastik');
+          return;
+        }
+        let added = 0, skipped = 0;
+        for (let r = 1; r < lines.length; r++) {
+          const cols = parseCsvLine(lines[r], delim);
+          const evalRes = evaluateUsage((cols[iProd] || '').trim(), parseNum(cols[iFg]), parseNum(cols[iKg]));
+          if (!evalRes || evalRes.actualKg === null) { skipped++; continue; }
+          historyData.unshift({
+            id: Date.now().toString(36) + '_' + r + '_' + Math.random().toString(36).slice(2, 5),
+            tgl: iTgl >= 0 ? normalizeDateInput(cols[iTgl]) : todayISO(),
+            shift: iSh >= 0 && cols[iSh] ? String(cols[iSh]).trim() : '1',
+            item: evalRes.item, isiSlop: evalRes.isiSlop, fgSlop: evalRes.fgSlop,
+            minG: evalRes.minG, maxG: evalRes.maxG, minKg: evalRes.minKg, maxKg: evalRes.maxKg,
+            actualKg: evalRes.actualKg, weightPerPcs: evalRes.weightPerPcs, status: evalRes.status
+          });
+          added++;
+        }
+        saveHistory(); updateBadges(); renderHistory();
+        showToast(`Import selesai: ${added} masuk${skipped ? `, ${skipped} dilewati` : ''}`);
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Master CRUD
+    function renderMaster() {
+      const q = $('masterSearch').value.trim().toLowerCase();
+      const filtered = masterData.map((x, idx) => ({ ...x, idx })).filter(x => x.item.toLowerCase().includes(q));
+
+      $('masterTbody').innerHTML = filtered.map(x => `
+        <tr>
+          <td class="num">${x.idx + 1}</td>
+          <td><strong>${escapeHtml(x.item)}</strong></td>
+          <td class="num">${fmtNum(x.min)}</td>
+          <td class="num">${fmtNum(x.max)}</td>
+          <td class="num">${x.isiSlop}</td>
+          <td><div class="row-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editMaster(${x.idx})">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaster(${x.idx})">Hapus</button>
+          </div></td>
+        </tr>`).join('');
+
+      $('masterMobileList').innerHTML = filtered.map(x => `
+        <div class="master-mobile-item">
+          <div>
+            <div style="font-weight:700; font-size:14px;">${escapeHtml(x.item)}</div>
+            <div class="log-card-date num">Min ${fmtNum(x.min)} g &middot; Max ${fmtNum(x.max)} g &middot; ${x.isiSlop} pcs/slop</div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editMaster(${x.idx})">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaster(${x.idx})">Hapus</button>
+          </div>
+        </div>`).join('');
+    }
+    $('masterSearch').addEventListener('input', renderMaster);
+
+    $('masterForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = $('mItem').value.trim();
+      const min = parseNum($('mMin').value);
+      const max = parseNum($('mMax').value);
+      const isiSlop = parseInt(parseNum($('mSlop').value), 10);
+      const editIdx = $('masterEditIdx').value;
+
+      if (!item || !Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(isiSlop) || isiSlop <= 0) {
+        showToast('Isi semua kolom master dengan benar'); return;
+      }
+      if (min > max) { showToast('Berat Min tidak boleh lebih besar dari Max'); return; }
+
+      const dupIdx = masterData.findIndex(x => x.item.toLowerCase() === item.toLowerCase());
+      if (editIdx === '' && dupIdx !== -1) { showToast(`Produk "${item}" sudah ada di Master`); return; }
+      if (editIdx !== '' && dupIdx !== -1 && dupIdx !== Number(editIdx)) { showToast(`Produk "${item}" sudah digunakan`); return; }
+
+      if (editIdx !== '') {
+        const oldName = masterData[Number(editIdx)].item;
+        masterData[Number(editIdx)] = { item, min, max, isiSlop };
+        if (selectedProduct === oldName) selectProduct(item);
+        showToast(`Master ${item} diperbarui`);
+      } else {
+        masterData.push({ item, min, max, isiSlop });
+        showToast(`Master ${item} ditambahkan`);
+      }
+      saveMaster(); updateBadges();
+      $('masterForm').reset(); $('masterEditIdx').value = ''; $('masterSubmitBtn').textContent = 'Tambah';
+      renderMaster(); updateCalculation();
+    });
+
+    window.editMaster = (idx) => {
+      const m = masterData[idx]; if (!m) return;
+      $('masterEditIdx').value = String(idx);
+      $('mItem').value = m.item; $('mMin').value = m.min; $('mMax').value = m.max; $('mSlop').value = m.isiSlop;
+      $('masterSubmitBtn').textContent = 'Simpan'; $('mItem').focus();
+    };
+
+    window.deleteMaster = (idx) => {
+      const m = masterData[idx]; if (!m || !confirm(`Hapus "${m.item}" dari Master?`)) return;
+      masterData.splice(idx, 1); saveMaster(); updateBadges();
+      if (selectedProduct === m.item) selectProduct('');
+      renderMaster(); showToast(`Master ${m.item} dihapus`);
+    };
+
+    $('resetMasterBtn').addEventListener('click', () => {
+      if (!confirm('Reset seluruh data Master ke 34 item default Excel?')) return;
+      masterData = DEFAULT_MASTER.map(x => ({ ...x }));
+      saveMaster(); updateBadges(); renderMaster();
+      selectProduct(selectedProduct && getMasterItem(selectedProduct) ? selectedProduct : '');
+      showToast('Master dikembalikan ke default Excel');
+    });
+
+    // Init
+    $('inputTgl').value = todayISO();
+    updateBadges();
+    updateCalculation();
+  </script>
+</body>
+</html>
